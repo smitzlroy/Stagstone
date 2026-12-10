@@ -17,10 +17,6 @@ const SITE = {
   companyNumber: "",
   registeredOffice: "",
 
-  // Optional: paste a form endpoint (e.g. Formspree) to send enquiries without opening
-  // the visitor's email app. Leave blank to use a pre-filled email instead.
-  formEndpoint: "",
-
   // Set to true to show a "Preview — for review" badge on every page.
   preview: false,
 
@@ -177,39 +173,102 @@ const SITE = {
     document.querySelectorAll(".reveal").forEach((el) => el.classList.add("is-visible"));
   }
 
-  // Enquiry form
+  // Enquiry form. Submissions go to Netlify Forms. The old GitHub Pages copy of the site
+  // cannot receive form posts, so there it falls back to opening the visitor's email app.
   const form = document.querySelector("[data-enquiry-form]");
   if (form) {
     const status = form.querySelector(".form-status");
+    const button = form.querySelector('button[type="submit"]');
+    const label = button.querySelector(".btn__label");
+    const idleLabel = label.textContent;
+    const useNetlify = !/\.github\.io$/i.test(location.hostname);
+    const fields = Array.from(form.querySelectorAll("input, select, textarea"))
+      .filter((f) => f.type !== "hidden" && !f.closest(".hp-field"));
+    const messages = {
+      name: "Please enter your name.",
+      email: "Please enter your email address so we can reply.",
+      message: "Please tell us briefly how we can help.",
+    };
+
+    const showError = (field, text) => {
+      const error = document.getElementById(field.id + "-error");
+      if (text) field.setAttribute("aria-invalid", "true");
+      else field.removeAttribute("aria-invalid");
+      if (error) { error.textContent = text; error.hidden = !text; }
+    };
+    const validate = (field) => {
+      field.value = field.tagName === "SELECT" ? field.value : field.value.replace(/^\s+$/, "");
+      let text = "";
+      if (field.validity.valueMissing) text = messages[field.name] || "This field is required.";
+      else if (field.validity.typeMismatch && field.type === "email") text = "Please enter a valid email address, for example name@example.com.";
+      else if (!field.validity.valid) text = field.validationMessage;
+      showError(field, text);
+      return !text;
+    };
+    const setStatus = (text, kind) => {
+      status.textContent = text;
+      status.className = "form-status" + (kind ? " form-status--" + kind : "");
+    };
+    const setBusy = (busy) => {
+      button.disabled = busy;
+      if (busy) button.setAttribute("aria-busy", "true");
+      else button.removeAttribute("aria-busy");
+      label.textContent = busy ? "Sending…" : idleLabel;
+    };
+
+    fields.forEach((field) => {
+      field.addEventListener("blur", () => { if (field.value || field.hasAttribute("aria-invalid")) validate(field); });
+      field.addEventListener("input", () => { if (field.hasAttribute("aria-invalid")) validate(field); });
+    });
+
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!form.reportValidity()) return;
-      const data = new FormData(form);
-      if (data.get("company_website")) return; // spam trap
-      if (SITE.formEndpoint) {
-        status.textContent = "Sending…";
-        try {
-          const res = await fetch(SITE.formEndpoint, { method: "POST", body: data, headers: { Accept: "application/json" } });
-          if (!res.ok) throw new Error();
-          form.reset();
-          status.textContent = "Thank you. Your enquiry has been received and we will be in touch shortly.";
-        } catch {
-          status.textContent = "Sorry, something went wrong. Please email " + SITE.email + (SITE.phone ? " or call " + SITE.phone : "") + ".";
-        }
+      if (button.disabled) return;
+      const invalid = fields.filter((f) => !validate(f));
+      if (invalid.length) {
+        setStatus("Please check the highlighted fields and try again.", "error");
+        invalid[0].focus();
         return;
       }
-      const body = [
-        "Name: " + data.get("name"),
-        "Email: " + data.get("email"),
-        "Phone: " + (data.get("phone") || "Not given"),
-        "Preferred contact: " + data.get("preferred"),
-        "Enquiry: " + data.get("topic"),
-        "",
-        data.get("message"),
-      ].join("\n");
-      const subject = "Confidential enquiry about " + data.get("topic");
-      window.location.href = `mailto:${SITE.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      status.textContent = "Your email app should now open with your message ready to send.";
+      const data = new FormData(form);
+
+      if (!useNetlify) {
+        const body = [
+          "Name: " + data.get("name"),
+          "Email: " + data.get("email"),
+          "Telephone: " + (data.get("phone") || "Not given"),
+          "Organisation: " + (data.get("organisation") || "Not given"),
+          "Service: " + (data.get("service") || "Not given"),
+          "Preferred contact: " + data.get("preferred"),
+          "",
+          data.get("message"),
+        ].join("\n");
+        window.location.href = `mailto:${SITE.email}?subject=${encodeURIComponent("Website enquiry")}&body=${encodeURIComponent(body)}`;
+        setStatus("Your email app should now open with your message ready to send.");
+        return;
+      }
+
+      setBusy(true);
+      setStatus("Sending your enquiry…");
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 20000);
+      try {
+        const res = await fetch("/", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams(data).toString(),
+          signal: controller.signal,
+        });
+        if (!res.ok) throw new Error("Request failed");
+        form.reset();
+        setStatus("Thank you for contacting Stagstone Protection. Your enquiry has been received and a member of our team will be in touch shortly.", "success");
+      } catch {
+        setStatus("Sorry, your enquiry could not be sent. Please check your connection and try again, or email us at " + SITE.email + ".", "error");
+      } finally {
+        clearTimeout(timer);
+        setBusy(false);
+        status.focus();
+      }
     });
   }
 })();

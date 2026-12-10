@@ -1,33 +1,42 @@
 <!doctype html>
-<html lang="en-GB" data-page="404">
+<html lang="en-GB" data-page="404" data-root="/">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Page not found | Stagstone Protection</title>
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#1d1f21">
+  <!-- github-pages-only:start -->
   <script>
-    // Works both on the GitHub Pages preview (/Stagstone/) and on the final domain (/).
+    // The GitHub Pages copy lives under /Stagstone/. This block is removed by build.ps1 for Netlify.
     (function () {
       var root = location.pathname.indexOf("/Stagstone/") === 0 ? "/Stagstone/" : "/";
       document.documentElement.dataset.root = root;
-      document.write('<link rel="stylesheet" href="' + root + 'assets/css/styles.css?v=20261105">');
+      document.write('<link rel="stylesheet" href="' + root + 'assets/css/styles.css?v=20261209">');
       document.write('<link rel="icon" type="image/png" href="' + root + 'assets/img/favicon-32.png">');
-      document.write('<script src="' + root + 'assets/js/site.js?v=20261105" defer><\/script>');
+      document.write('<script src="' + root + 'assets/js/site.js?v=20261209" defer><\/script>');
     })();
   </script>
+  <!-- github-pages-only:end -->
+  <!-- netlify-only:start
+  <link rel="stylesheet" href="/assets/css/styles.css?v=20261209">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
+  <script src="/assets/js/site.js?v=20261209" defer></script>
+  netlify-only:end -->
 </head>
 <body>
 <main id="main">
-  <section class="page-hero" style="min-height: 100svh; align-items: center;">
+  <section class="page-hero page-hero--full">
     <div class="container page-hero__content center">
       <span class="eyebrow">404</span>
-      <h1 style="margin-left:auto;margin-right:auto">This page <em>can’t be found.</em></h1>
-      <p style="margin: 0 auto 2.5rem">It may have moved, or the link may be incorrect.</p>
+      <h1 class="center-x">This page <em>can’t be found.</em></h1>
+      <p class="center-x">It may have moved, or the link may be incorrect.</p>
       <a class="btn btn--light" id="home-link" href="/"><span class="btn__label">Return home</span></a>
     </div>
   </section>
 </main>
+<!-- github-pages-only:start -->
 <script>document.getElementById("home-link").href = document.documentElement.dataset.root;</script>
+<!-- github-pages-only:end -->
 </body>
 </html>

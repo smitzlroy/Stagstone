@@ -1,6 +1,8 @@
 # Stagstone Protection — website
 
-A fast, modern, static website for **Stagstone Protection Ltd**. There's no build step, database or CMS: plain HTML, CSS and JavaScript that can be hosted anywhere (GitHub Pages, Azure Static Web Apps, Netlify, or any web host).
+A fast, modern, static website for **Stagstone Protection Ltd**. There's no framework, database or CMS: plain HTML, CSS and JavaScript, hosted on **Netlify** (free plan) with **Netlify Forms** handling enquiries.
+
+**Moving the site to Netlify for the first time? Follow [MIGRATION.md](MIGRATION.md).**
 
 ## Site map
 
@@ -11,9 +13,12 @@ A fast, modern, static website for **Stagstone Protection Ltd**. There's no buil
 | Estate Management | `estate-management/index.html` |
 | RST & CPO | `rst-cpo/index.html` |
 | About (founder) | `about/index.html` |
-| Contact | `contact/index.html` |
+| Contact (with the enquiry form) | `contact/index.html` |
+| Enquiry sent (shown only if JavaScript is off) | `contact/thank-you/index.html` |
 | Privacy notice | `privacy/index.html` |
 | Page not found | `404.html` |
+
+Hosting files: `_headers` (security and caching headers for Netlify), `robots.txt`, `sitemap.xml`. `build.ps1` creates the folder you upload to Netlify.
 
 Shared files:
 
@@ -33,7 +38,6 @@ const SITE = {
   email: "scott@stagstoneprotection.com",
   companyNumber: "",      // e.g. "SC123456" – shown in the footer
   registeredOffice: "",   // shown in the footer
-  formEndpoint: "",       // optional, see "Contact form" below
   preview: false,         // set to true to show a "Preview" badge
   nav: [ ... ]            // menu items
 };
@@ -56,10 +60,24 @@ Put the new image in `assets/img/`, ideally a landscape JPG about 2000px wide an
 Replace `assets/img/scott-cox.jpg` with a new portrait of the same name. Portrait orientation (about 2:3) works best.
 
 ### Contact form
-By default, the form opens the visitor's email app with the enquiry pre-filled. To have enquiries delivered without that step, create a free form endpoint (e.g. [Formspree](https://formspree.io)) and paste its URL into `formEndpoint` in `site.js`.
+The form on the contact page is a Netlify Form called `enquiry`. Netlify collects each enquiry, filters spam and emails it to the address set in the Netlify dashboard (**Forms > Submission notifications**). The visitor's email address is used as the reply-to address, so pressing Reply answers them directly.
+
+- To add or remove a field, edit the `<form>` in `contact/index.html`, then redeploy. Netlify reads the form fields when the site is deployed.
+- Keep `name="email"` on the email field so replies work, and keep the hidden `form-name` and `bot-field` fields.
+- On the old GitHub Pages copy of the site, the form falls back to opening the visitor's email app, because GitHub Pages cannot receive forms.
 
 ### Make changes show straight away
-Browsers keep a copy of `styles.css` and `site.js` for up to 10 minutes. Every page links to them with a version number, e.g. `site.js?v=20261105`. After changing either file, replace that number in every page with today's date so visitors get the new version immediately.
+Browsers keep a copy of `styles.css` and `site.js` for up to 10 minutes. Every page links to them with a version number, e.g. `site.js?v=20261209`. After changing either file, replace that number in every page (including both places in `404.html` and `contact/thank-you/index.html`) with today's date so visitors get the new version immediately.
+
+## Publish an update
+
+1. Make your changes and check them locally (below).
+2. In PowerShell, in this folder, run `.\build.ps1`. It creates the **`netlify-deploy`** folder and checks it for broken links and leftover files.
+3. In Netlify, open the site, go to **Deploys**, and drag the `netlify-deploy` folder onto the drop area.
+
+Each production deploy uses 15 of the free plan's 300 monthly credits, so group changes together. Full instructions, including rollback, are in [MIGRATION.md](MIGRATION.md).
+
+Only the files listed in `build.ps1` are published. This README, `MIGRATION.md`, `build.ps1`, Git history and any supplied source files (such as the original portrait and print PDF) are never uploaded.
 
 ## Preview locally
 
@@ -68,16 +86,16 @@ python -m http.server 8000
 # then open http://localhost:8000
 ```
 
-## Going live checklist
+The enquiry form only sends on Netlify. Locally it will show its error message, which is expected.
+
+## Still to do
 
 - [ ] Replace the logo with the original vector (SVG) artwork from the designer. The current mark is extracted from the business-card mock-up.
 - [ ] Add the company number and registered office (`companyNumber`, `registeredOffice`), which UK companies must show on their website
 - [ ] Confirm all biography wording, honours and claims with Scott, including the "stag and the stone" wording on the About page
+- [ ] Confirm the privacy notice wording with Scott (lawful basis, retention, ICO registration)
 - [ ] Add any licensing or accreditation details (e.g. SIA licence, ICO registration, insurance) if desired
-- [ ] Remove `<meta name="robots" content="noindex, nofollow">` from every page
-- [x] Set `preview: false` in `site.js`
-- [ ] Point `stagstoneprotection.com` at the host (GitHub Pages: add a `CNAME` file and DNS records)
-- [ ] Optionally connect a form endpoint (see above)
+- [ ] Move hosting to Netlify and point `stagstoneprotection.com` at it ([MIGRATION.md](MIGRATION.md))
 
 ## Image credits
 
