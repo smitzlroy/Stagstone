@@ -76,7 +76,7 @@ New projects on the free plan may start **private**, so only you can see them. N
 1. Select **Make public**, or go to **Project configuration > General > Visitor access > Project visibility** and choose **Public**.
 2. Open the `.netlify.app` address in a private/incognito window and check every page.
 
-> **About the "Powered by Netlify" badge.** Netlify adds a small badge to new free-plan sites, and turning it off may require a paid plan. The site's security settings (`_headers`) don't allow inline scripts, which also means the badge doesn't appear. That's a side effect of standard security hardening, and nothing else is affected. If you want the badge to show, ask Darren to add `'unsafe-inline'` to `script-src` in `_headers`.
+> **About the "Powered by Netlify" badge.** Netlify adds a small "Powered by Netlify" badge to the bottom corner of new free-plan sites, and on the free plan it can't be switched off (checked on the live site, 10 December 2026). Upgrading to Netlify's Personal plan lets you turn it off under **Project configuration > General > Powered by Netlify badge**. Because the site's security settings don't allow inline code, the browser console shows two harmless warnings about Netlify's badge script. Visitors don't see them, and the site works normally.
 
 ### 9. Turn on form detection
 1. In the project, go to **Forms**.
